@@ -1,0 +1,8 @@
+{
+  "name": "Remix Navidad en Madrid",
+  "description": "Symulacja przeglądarki internetowej do lekcji hiszpańskiego: głosówka od Lucíi, czaty z weryfikacją odpowiedzi, kalendarz świąteczny, mapa metra i hiszpańska encyklopedia.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

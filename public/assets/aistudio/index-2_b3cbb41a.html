@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Navidad en Madrid – symulacja</title>
+<meta name="claude:search" content="Symulacja przeglądarki internetowej z kilkoma kartami do lekcji hiszpańskiego: komunikator z wiadomością głosową od koleżanki z Madrytu, kalendarz do zaznaczania dat, encyklopedia o świętach w Hiszpanii i lista zadań z raportem. Uczeń odsłuchuje głosówkę, wyjaśnia ją koledze po polsku, pisze do mamy i odpowiada po hiszpańsku.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--chrome:light-dark(#d9dde3,#1d2026);--tabbar:light-dark(#c9ced6,#15171b);--tab:light-dark(#f4f5f7,#2a2e35);--bg:light-dark(#ffffff,#16181c);--ink:light-dark(#1b1d21,#eceef1);--mute:light-dark(#5b6270,#a2a9b5);--line:light-dark(#dde1e7,#30353d);--soft:light-dark(#f3f4f6,#22262c);--brand:#0f6f7a;--brand2:light-dark(#e3f3f4,#16363a);--acc:#d9482b;--gold:#e6a817}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--chrome);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+
+<style>
+#win{height:100%;display:flex;flex-direction:column}
+#tabs{display:flex;align-items:flex-end;gap:2px;padding:8px 8px 0;background:var(--tabbar);overflow-x:auto;scrollbar-width:none}
+#tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;display:flex;align-items:center;gap:8px;height:38px;max-width:220px;padding:0 12px;border:0;border-radius:10px 10px 0 0;background:transparent;font-size:13.5px;color:var(--mute);white-space:nowrap}
+.tab span{overflow:hidden;text-overflow:ellipsis}
+.tab:hover{background:color-mix(in srgb,var(--tab) 55%,transparent)}
+.tab[aria-selected=true]{background:var(--tab);color:var(--ink);font-weight:600}
+.tab .dot{width:8px;height:8px;border-radius:50%;background:var(--acc);flex:none}
+.fav{width:16px;height:16px;flex:none;border-radius:4px;display:grid;place-items:center;font-size:10px;font-weight:800;color:#fff}
+#bar{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--tab);border-bottom:1px solid var(--line)}
+.nav{width:34px;height:34px;border:0;border-radius:50%;background:transparent;display:grid;place-items:center;color:var(--mute)}
+.nav:hover{background:var(--soft)}
+#url{flex:1;display:flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:999px;background:var(--soft);font-size:14px;color:var(--mute);overflow:hidden;white-space:nowrap}
+#url b{color:var(--ink);font-weight:500}
+#taskchip{flex:none;height:34px;padding:0 12px;border:0;border-radius:999px;background:var(--brand);color:#fff;font-weight:700;font-size:13.5px}
+#view{flex:1;position:relative;background:var(--bg);overflow:hidden}
+.page{position:absolute;inset:0;overflow:auto}
+#menu{position:absolute;right:10px;top:92px;z-index:20;background:var(--tab);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px #0003;padding:6px;min-width:220px}
+#menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:8px;font-size:14px}
+#menu button:hover{background:var(--soft)}
+</style>
+<div id="win">
+  <div id="tabs" role="tablist" aria-label="Karty przeglądarki"></div>
+  <div id="bar">
+    <button class="nav" aria-label="Atrás" tabindex="-1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <button class="nav" aria-label="Recargar" tabindex="-1"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+    <div id="url"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span id="urltext"></span></div>
+    <button id="taskchip">Zadania 0/5</button>
+    <button class="nav" id="menubtn" aria-label="Menú del navegador"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+  </div>
+  <div id="menu" class="hide" role="menu">
+    <button id="m-teacher" role="menuitem">Tryb nauczyciela</button>
+    <button id="m-report" role="menuitem">Raport z zadań</button>
+  </div>
+  <div id="view">
+
+<!-- ================= CHARLA (komunikator) ================= -->
+<style>
+#p-chat{display:flex;overflow:hidden}
+#clist{width:300px;flex:none;border-right:1px solid var(--line);display:flex;flex-direction:column;background:var(--bg)}
+#clist header{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.logo{width:30px;height:30px;border-radius:9px;background:var(--brand);display:grid;place-items:center}
+#clist h2{margin:0;font-size:19px;font-weight:800;letter-spacing:-.01em}
+.search{margin:10px 12px;height:38px;border-radius:10px;background:var(--soft);display:flex;align-items:center;padding:0 12px;color:var(--mute);font-size:14px}
+.citem{display:flex;gap:12px;align-items:center;width:100%;padding:10px 14px;border:0;background:none;text-align:left;border-radius:0}
+.citem:hover{background:var(--soft)}
+.citem[aria-current=true]{background:var(--brand2)}
+.av{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;color:#fff;font-size:17px}
+.cmeta{flex:1}
+.cname{display:flex;justify-content:space-between;font-weight:700;font-size:15px}
+.cname small{font-weight:500;color:var(--mute);font-size:12px}
+.cprev{display:flex;justify-content:space-between;gap:8px;color:var(--mute);font-size:13.5px}
+.cprev span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.badge{flex:none;min-width:20px;height:20px;border-radius:10px;background:var(--brand);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;padding:0 6px}
+#conv{flex:1;display:flex;flex-direction:column;background:light-dark(#efeae2,#101316)}
+#chead{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+#chead .back{display:none}
+#chead b{display:block;font-size:15.5px}
+#chead small{color:var(--mute);font-size:12.5px}
+#msgs{flex:1;overflow-y:auto;padding:18px 6%;display:flex;flex-direction:column;gap:6px;background-image:radial-gradient(light-dark(#00000010,#ffffff0b) 1px,transparent 1.5px);background-size:22px 22px}
+.day{align-self:center;margin:8px 0;background:var(--bg);color:var(--mute);font-size:12.5px;padding:4px 12px;border-radius:8px;box-shadow:0 1px 1px #0001}
+.m{max-width:min(78%,560px);padding:7px 10px 6px;border-radius:12px;background:var(--bg);box-shadow:0 1px 1px #0002;font-size:15px;line-height:1.42;white-space:pre-wrap;overflow-wrap:anywhere;position:relative}
+.m.out{align-self:flex-end;background:light-dark(#d4f1ee,#14454a)}
+.m.in{align-self:flex-start}
+.m .t{float:right;margin:6px 0 -4px 10px;font-size:11.5px;color:var(--mute);display:flex;gap:3px;align-items:center}
+.typing{align-self:flex-start;background:var(--bg);border-radius:12px;padding:10px 14px;display:flex;gap:4px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:bl 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bl{50%{opacity:.25}}
+.m.vm{width:min(380px,88%)}
+.voice{display:flex;align-items:center;gap:10px;white-space:normal}
+.vplay{width:42px;height:42px;border:0;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;flex:none}
+.vwave{flex:1;display:flex;align-items:center;gap:2px;height:34px;cursor:pointer}
+.vwave i{flex:1;border-radius:2px;background:light-dark(#b9c2c9,#5a636d)}
+.vwave i.on{background:var(--brand)}
+.vside{display:flex;flex-direction:column;align-items:center;gap:2px}
+.vav{width:38px;height:38px;border-radius:50%;background:#c0396b;color:#fff;font-weight:800;display:grid;place-items:center;position:relative}
+.vav svg{position:absolute;right:-4px;bottom:-3px;background:var(--bg);border-radius:50%;padding:2px}
+.vrow{display:flex;justify-content:space-between;align-items:center;margin-top:2px;font-size:12px;color:var(--mute);padding-left:52px}
+.speed{border:0;background:var(--soft);border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700;color:var(--mute)}
+.trans{margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--soft);font-size:13.5px;white-space:pre-wrap}
+#comp{display:flex;align-items:flex-end;gap:10px;padding:10px 14px;background:var(--bg);border-top:1px solid var(--line)}
+#comp textarea{flex:1;resize:none;max-height:180px;min-height:44px;padding:11px 14px;border-radius:22px;border:1px solid var(--line);background:var(--soft);font-size:16px;line-height:1.4}
+#send{width:46px;height:46px;flex:none;border:0;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center}
+#send:disabled{opacity:.45;cursor:default}
+#hint{padding:6px 18px 0;background:var(--bg);font-size:12.5px;color:var(--mute);display:flex;justify-content:space-between;gap:10px}
+#hint b{color:var(--brand)}
+#locked{padding:12px 16px;background:var(--bg);border-top:1px solid var(--line);color:var(--mute);font-size:14px;text-align:center}
+@media(max-width:760px){#clist{width:100%}#p-chat.open #clist{display:none}#p-chat:not(.open) #conv{display:none}#chead .back{display:grid}#msgs{padding:14px 10px}}
+</style>
+<section class="page" id="p-chat" data-tab="chat">
+  <aside id="clist">
+    <header><div class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M4 5h16v11H9l-5 4z"/></svg></div><h2>Charla</h2></header>
+    <div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>&nbsp; Buscar o empezar un chat</div>
+    <div id="chats"></div>
+  </aside>
+  <div id="conv">
+    <div id="chead"></div>
+    <div id="msgs" aria-live="polite"></div>
+    <div id="hint"></div>
+    <div id="comp"><textarea id="ta" rows="1" placeholder="Escribe un mensaje"></textarea><button id="send" aria-label="Enviar"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 20l18-8L3 4l2 7 9 1-9 1z"/></svg></button></div>
+    <div id="locked" class="hide"></div>
+  </div>
+</section>
+
+<!-- ================= CALENDARIO ================= -->
+<style>
+#p-cal{background:var(--bg)}
+.calw{max-width:1100px;margin:0 auto;padding:22px 20px 40px}
+.calh{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.calh h1{margin:0;font-size:30px;line-height:1.05;font-weight:800}
+.calh p{margin:4px 0 0;color:var(--mute);font-size:14.5px}
+.mbtns{display:flex;gap:6px}
+.mbtns button,.btn{height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:14px}
+.mbtns button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.pri:disabled{opacity:.5}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.lg{display:flex;align-items:center;gap:6px;font-size:13px;padding:4px 10px;border-radius:999px;background:var(--soft)}
+.lg i{width:10px;height:10px;border-radius:3px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.dow{padding:8px 10px;font-size:12.5px;font-weight:700;color:var(--mute);text-transform:uppercase;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--soft)}
+.cell{min-height:112px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px;text-align:left;background:var(--bg);border-top:0;border-left:0;display:flex;flex-direction:column;gap:4px}
+.cell:hover{background:var(--soft)}
+.cell.other{color:var(--mute);background:light-dark(#fafafa,#191b1f)}
+.cell .n{font-size:14px;font-weight:700;width:28px;height:28px;display:grid;place-items:center;border-radius:50%}
+.cell.fest .n{color:var(--acc)}
+.cell.trip{box-shadow:inset 0 -4px 0 var(--gold)}
+.ev{font-size:12px;line-height:1.25;padding:3px 6px;border-radius:5px;color:#fff;overflow-wrap:anywhere}
+.calfoot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:16px}
+#pop{position:fixed;z-index:30;inset:0;background:#0006;display:grid;place-items:center;padding:16px}
+.dlg{width:min(460px,100%);background:var(--bg);border-radius:16px;padding:20px;box-shadow:0 20px 50px #0005}
+.dlg h3{margin:0 0 12px;font-size:20px}
+.opts{display:grid;gap:8px;margin-bottom:12px}
+.opt{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px}
+.opt input{width:18px;height:18px}
+.dlg label.f{display:block;font-size:13.5px;font-weight:600;margin:4px 0}
+.dlg input[type=text],.dlg textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--soft);font-size:16px}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+@media(max-width:640px){.cell{min-height:78px;padding:3px}.ev{font-size:10.5px;padding:2px 3px}.dow{padding:6px 4px;font-size:11px}}
+</style>
+<section class="page hide" id="p-cal" data-tab="cal">
+  <div class="calw">
+    <div class="calh">
+      <div><h1 id="calTitle">Diciembre 2026</h1><p>Toca un día para añadir lo que sabes: qué hace Lucía, qué hacéis vosotros y cuándo quedáis.</p></div>
+      <div class="mbtns"><button id="mDec" aria-pressed="true">Diciembre</button><button id="mJan" aria-pressed="false">Enero</button></div>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="grid" id="grid"></div>
+    <div class="calfoot"><span id="calStat" style="color:var(--mute);font-size:14px"></span><button class="btn pri" id="calOk">Zatwierdź kalendarz</button></div>
+  </div>
+</section>
+
+<!-- ================= ENCICLOPEDIA ================= -->
+<style>
+#p-wiki{background:var(--bg)}
+.wk{display:flex;max-width:1180px;margin:0 auto;font-family:system-ui,sans-serif}
+.wside{width:170px;flex:none;padding:18px 14px;font-size:13.5px}
+.wlogo{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;margin-bottom:18px;font-family:'Source Serif 4',Georgia,serif;font-size:14px;line-height:1.15}
+.wside a{display:block;color:#3366cc;text-decoration:none;padding:3px 0}
+.wside h4{margin:14px 0 4px;font-size:12px;color:var(--mute);font-weight:600}
+.wmain{flex:1;padding:16px 26px 60px;border-left:1px solid var(--line)}
+.wtabs{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);font-size:13.5px;margin-bottom:12px;flex-wrap:wrap}
+.wtabs span{padding:6px 10px;color:#3366cc}.wtabs span.on{color:var(--ink);border-bottom:2px solid var(--ink)}
+.wmain h1{font-family:'Source Serif 4',Georgia,serif;font-weight:400;font-size:34px;line-height:1.1;margin:6px 0 2px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.wsub{font-size:13px;color:var(--mute);margin-bottom:14px}
+.wmain h2{font-family:'Source Serif 4',Georgia,serif;font-weight:400;font-size:25px;margin:26px 0 8px;border-bottom:1px solid var(--line);padding-bottom:3px}
+.wmain h3{font-size:16.5px;margin:18px 0 6px}
+.wmain p,.wmain li{font-size:15.5px;line-height:1.65;max-width:72ch}
+.wmain a{color:#3366cc;text-decoration:none}
+.ibox{float:right;width:270px;margin:0 0 14px 20px;border:1px solid var(--line);background:var(--soft);font-size:13.5px;padding:8px}
+.ibox .art{height:150px;border-radius:2px;background:linear-gradient(#123,#234);display:grid;place-items:center;margin-bottom:6px}
+.ibox caption,.ibox .cap{font-size:12.5px;color:var(--mute);text-align:center;margin-bottom:6px}
+.ibox table{width:100%;border-collapse:collapse}.ibox th{text-align:left;padding:4px;vertical-align:top;width:44%}.ibox td{padding:4px}
+.toc{display:inline-block;border:1px solid var(--line);background:var(--soft);padding:8px 16px;font-size:14px;margin:6px 0 10px}
+.toc ol{margin:6px 0 0;padding-left:20px}
+.navbox{border:1px solid var(--line);margin-top:28px;font-size:14px}
+.navbox summary{list-style:none;background:light-dark(#ccccff,#2c2f4a);text-align:center;font-weight:700;padding:6px 10px;cursor:pointer;position:relative}
+.navbox summary::-webkit-details-marker{display:none}
+.navbox summary em{position:absolute;right:10px;font-style:normal;font-weight:400;font-size:12.5px;color:#3366cc}
+.navbox[open] summary em .s{display:none}.navbox:not([open]) summary em .h{display:none}
+.navbox table{width:100%;border-collapse:collapse}
+.navbox th{background:light-dark(#ddddff,#25283d);text-align:right;padding:6px 10px;width:150px;vertical-align:top;font-size:13.5px;border-top:1px solid var(--bg)}
+.navbox td{padding:6px 10px;border-top:1px solid var(--line);line-height:1.5}
+.wfoot{margin-top:30px;font-size:12.5px;color:var(--mute);border-top:1px solid var(--line);padding-top:10px}
+@media(max-width:820px){.wside{display:none}.wmain{border:0;padding:12px 16px 50px}.ibox{float:none;width:100%;margin:0 0 14px}.navbox th{width:auto;text-align:left;display:block}.navbox td{display:block}}
+</style>
+<section class="page hide" id="p-wiki" data-tab="wiki">
+ <div class="wk">
+  <nav class="wside" aria-label="Navegación de la enciclopedia">
+    <div class="wlogo"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 32h56M32 4c-10 10-10 46 0 56M32 4c10 10 10 46 0 56M10 18h44M10 46h44" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><b>Enciclopedia Abierta</b><span style="font-size:12px">La enciclopedia libre</span></div>
+    <a href="#p-wiki">Portada</a><a href="#p-wiki">Portal de la comunidad</a><a href="#p-wiki">Actualidad</a><a href="#p-wiki">Página aleatoria</a>
+    <h4>Herramientas</h4><a href="#p-wiki">Lo que enlaza aquí</a><a href="#p-wiki">Versión para imprimir</a>
+    <h4>En otros idiomas</h4><a href="#p-wiki">English</a><a href="#p-wiki">Polski</a><a href="#p-wiki">Català</a><a href="#p-wiki">Euskara</a>
+  </nav>
+  <article class="wmain" lang="es">
+    <div class="wtabs"><div><span class="on">Artículo</span><span>Discusión</span></div><div><span class="on">Leer</span><span>Editar</span><span>Ver historial</span></div></div>
+    <h1>Navidad en España</h1>
+    <div class="wsub">De la Enciclopedia Abierta, la enciclopedia libre</div>
+    <aside class="ibox">
+      <div class="art" aria-hidden="true"><svg width="200" height="130" viewBox="0 0 200 130"><path d="M20 130V70l20-14 20 14v60M120 130V60l30-22 30 22v70" fill="#2d3d52"/><g fill="#ffd166"><circle cx="40" cy="20" r="3"/><circle cx="70" cy="34" r="2"/><circle cx="100" cy="14" r="3"/><circle cx="135" cy="26" r="2"/><circle cx="170" cy="12" r="3"/></g><path d="M0 40q50 18 100 0t100 0" fill="none" stroke="#ffd166" stroke-width="2" stroke-dasharray="2 6"/><path d="M76 130V96h48v34" fill="#41556e"/><circle cx="100" cy="88" r="12" fill="#f4f0e6"/><path d="M100 80v8l5 4" stroke="#123" stroke-width="2" fill="none"/></svg></div>
+      <div class="cap">Iluminación navideña en el centro de una ciudad española</div>
+      <table><tr><th>Tipo</th><td>Festividad religiosa y popular</td></tr><tr><th>Periodo habitual</th><td>Del 22 de diciembre al 6 de enero</td></tr><tr><th>Días festivos</th><td>25 de diciembre, 1 y 6 de enero</td></tr><tr><th>Relacionado</th><td><a href="#p-wiki">Epifanía</a>, <a href="#p-wiki">Adviento</a></td></tr></table>
+    </aside>
+    <p>La <b>Navidad en España</b> es el conjunto de celebraciones religiosas, familiares y populares que tienen lugar en el país durante el invierno. A diferencia de otros países europeos, el periodo navideño no termina el 25 de diciembre ni el día de Año Nuevo, sino que se extiende hasta el <a href="#p-wiki">día de Reyes</a>, cuando tradicionalmente los niños reciben sus regalos.</p>
+    <p>Muchas costumbres tienen variantes regionales. En las ciudades son habituales la iluminación de las calles, los mercados navideños y los <a href="#p-wiki">belenes</a>, representaciones del nacimiento de Jesús con figuras.</p>
+    <div class="toc"><b>Índice</b><ol><li>Historia</li><li>Gastronomía</li><li>Tradiciones regionales</li><li>La Navidad en Madrid</li><li>Véase también</li></ol></div>
+    <h2>Historia</h2>
+    <p>La celebración tiene su origen en la tradición cristiana, aunque con el tiempo se han incorporado costumbres de origen popular y comercial. A lo largo del siglo XX se extendieron en España elementos de otros países, como el árbol de Navidad o la figura de Papá Noel, que en muchos hogares conviven hoy con los <a href="#p-wiki">Reyes Magos</a>.</p>
+    <p>Una de las tradiciones más antiguas del periodo es el sorteo extraordinario de la <a href="#p-wiki">Lotería de Navidad</a>, celebrado por primera vez en 1812. Muchas familias, grupos de amigos y compañeros de trabajo compran juntos un <i>décimo</i>, es decir, la décima parte de un billete, y lo comparten.</p>
+    <h2>Gastronomía</h2>
+    <p>Las comidas familiares ocupan un lugar central. Entre los dulces típicos destacan el <b>turrón</b>, elaborado con almendras y miel (el de Jijona es blando y el de Alicante, duro), los <b>polvorones</b>, pequeños dulces de almendra que se deshacen en la boca y cuyo origen se sitúa en Andalucía, y los mazapanes.</p>
+    <p>En invierno es muy popular el <b>chocolate con churros</b>: chocolate caliente espeso acompañado de una masa frita alargada. En Madrid algunas chocolaterías del centro, abiertas desde finales del siglo XIX, son lugares muy conocidos para tomarlo.</p>
+    <h2>Tradiciones regionales</h2>
+    <p>En el País Vasco y Navarra los regalos los trae el <b>Olentzero</b>, un carbonero que baja de las montañas. En Cataluña los niños golpean con palos el <b>Tió</b>, un tronco de madera, para que “dé” dulces y pequeños regalos.</p>
+    <h2>La Navidad en Madrid</h2>
+    <p>El centro de las celebraciones en la capital es la <b>Puerta del Sol</b>, donde se encuentra la placa del <a href="#p-wiki">Kilómetro Cero</a> de las carreteras españolas y el reloj de la Real Casa de Correos. En la misma plaza está la estatua del <b>Oso y el Madroño</b>, símbolo de la ciudad y punto de encuentro muy habitual.</p>
+    <p>Durante las fiestas se instala en la <b>Plaza Mayor</b> un mercado navideño con puestos de figuras para el belén, adornos y artículos de broma, como pelucas y gorros. El 31 de diciembre se celebra además la carrera popular de la <b>San Silvestre Vallecana</b>, que toma su nombre del santo del día.</p>
+    <h2>Véase también</h2>
+    <ul><li><a href="#p-wiki">Gastronomía de España</a></li><li><a href="#p-wiki">Epifanía del Señor</a></li><li><a href="#p-wiki">Fiestas de invierno en Europa</a></li></ul>
+
+    <details class="navbox">
+      <summary>Calendario navideño en España <em>[<span class="s">mostrar</span><span class="h">ocultar</span>]</em></summary>
+      <table>
+        <tr><th>22 de diciembre</th><td>Sorteo de la <b>Lotería de Navidad</b>. Los niños del Colegio de San Ildefonso cantan los números premiados; el premio mayor se llama <b>El Gordo</b>.</td></tr>
+        <tr><th>24 de diciembre</th><td><b>Nochebuena</b>: cena familiar. A medianoche se celebra la Misa del Gallo.</td></tr>
+        <tr><th>25 de diciembre</th><td><b>Navidad</b>. Día festivo; comida familiar.</td></tr>
+        <tr><th>28 de diciembre</th><td><b>Día de los Santos Inocentes</b>. Recuerda la matanza de niños ordenada por Herodes. Hoy es un día de bromas, llamadas <b>inocentadas</b>; los medios publican noticias falsas en broma.</td></tr>
+        <tr><th>30 de diciembre</th><td>Desde hace algunos años, a medianoche se celebran en la Puerta del Sol las <b>preuvas</b>: un ensayo de las campanadas del día siguiente, a menudo con gominolas en lugar de uvas.</td></tr>
+        <tr><th>31 de diciembre</th><td><b>Nochevieja</b>. A medianoche se comen <b>las doce uvas</b>, una con cada una de <b>las campanadas</b> del reloj de la Puerta del Sol, que se retransmiten por televisión. La costumbre se popularizó a comienzos del siglo XX y se dice que trae suerte para el año nuevo.</td></tr>
+        <tr><th>1 de enero</th><td><b>Año Nuevo</b>. Día festivo.</td></tr>
+        <tr><th>5 de enero</th><td>Por la tarde, <b>Cabalgata de Reyes</b>: desfile en el que los Reyes Magos recorren las calles y lanzan caramelos. Por la noche los niños dejan sus zapatos para recibir los regalos.</td></tr>
+        <tr><th>6 de enero</th><td><b>Día de Reyes</b> (Epifanía). Los niños abren los regalos; a quien se ha portado mal le traen “carbón” (un dulce negro). Se come el <b>roscón de Reyes</b>, un bollo en forma de rosca con fruta escarchada: quien encuentra la figurita tiene suerte y quien encuentra el haba paga el roscón.</td></tr>
+      </table>
+    </details>
+    <div class="wfoot">Esta página se editó por última vez el 18 dic 2026. · El texto está disponible bajo una licencia libre. · <span style="font-style:italic">Página ficticia preparada para la clase de español.</span></div>
+  </article>
+ </div>
+</section>
+
+<!-- ================= METRO ================= -->
+<style>
+#p-metro{background:light-dark(#f6f7f9,#16181c)}
+.mw{max-width:760px;margin:0 auto;padding:26px 20px}
+.mw h1{margin:0 0 4px;font-size:28px;line-height:1.1}
+.mcard{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:16px}
+.mrow{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.mrow:first-child{border-top:0}
+.ln{width:30px;height:30px;border-radius:50%;color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px;flex:none}
+</style>
+<section class="page hide" id="p-metro" data-tab="metro" lang="es">
+  <div class="mw">
+    <h1>Planificador de rutas</h1>
+    <div style="color:var(--mute);font-size:14.5px">Transporte urbano · ruta guardada</div>
+    <div class="mcard">
+      <div style="display:grid;gap:8px;font-size:15px"><div><b>Origen:</b> Sol</div><div><b>Destino:</b> Chamartín (casa de la tía Ewa)</div></div>
+      <div style="font-size:34px;font-weight:800;margin:12px 0 4px">25 min</div>
+      <div class="mrow"><span class="ln" style="background:#1d9bd7">1</span><div>Línea 1 · dirección norte · 9 paradas</div></div>
+      <div class="mrow"><span class="ln" style="background:#7a7a7a">↔</span><div>Transbordo · 4 min a pie</div></div>
+      <div class="mrow"><span class="ln" style="background:#e5007d">10</span><div>Línea 10 · 2 paradas hasta Chamartín</div></div>
+    </div>
+    <div class="mcard"><b>Último tren recomendado</b><p style="margin:4px 0 0">Para llegar a casa antes de las 22:00, sal de Sol como muy tarde a las <b>21:30</b>.</p></div>
+    <p style="font-size:12.5px;color:var(--mute);margin-top:14px">Datos de ejemplo para la clase.</p>
+  </div>
+</section>
+
+<!-- ================= ZADANIA / RAPORT ================= -->
+<style>
+#p-tasks{background:light-dark(#fbf7ef,#17181b)}
+.tw{max-width:880px;margin:0 auto;padding:26px 20px 60px}
+.tw h1{margin:0;font-size:34px;line-height:1.05;font-weight:800}
+.tw .lead{color:var(--mute);margin:6px 0 18px}
+.namef{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.namef input{flex:1;min-width:220px;height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+.task{display:flex;gap:14px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.tn{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;background:var(--soft);font-size:17px}
+.task.done .tn{background:var(--brand);color:#fff}
+.task h3{margin:0 0 2px;font-size:18px}
+.task p{margin:0 0 8px;font-size:15px;color:var(--mute)}
+.task .go{border:0;background:none;color:var(--brand);font-weight:700;padding:0;font-size:15px}
+.st{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--soft);display:inline-block;margin-right:6px}
+.st.ok{background:#d8f1df;color:#16613a}.st.fix{background:#fde2dc;color:#9b2a14}.st.sub{background:var(--brand2);color:var(--brand)}
+.tch{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tch button{height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:13.5px;font-weight:600}
+#rep{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px;font-size:14.5px;line-height:1.55;margin-top:10px}
+.tbox{background:#14363a;color:#e9f6f6;border-radius:16px;padding:16px 18px;margin:18px 0}
+.tbox h2{margin:0 0 8px;font-size:18px}
+.tbox label{display:flex;gap:10px;align-items:center;margin:6px 0;font-size:15px}
+.tbox input[type=checkbox]{width:20px;height:20px}
+.tbox .btn{background:#fff;color:#14363a;border:0}
+</style>
+<section class="page hide" id="p-tasks" data-tab="tasks">
+  <div class="tw">
+    <h1>Tareas de español</h1>
+    <p class="lead">Navidad en Madrid · mediación · B1+/B2. Eres <b>Kasia</b>: vas a pasar las vacaciones (27.12–3.01) en Madrid con tu amigo Kuba. Lucía, tu amiga del intercambio, te ha mandado un audio.</p>
+    <div class="namef"><input id="sname" type="text" placeholder="Tu nombre y apellido" aria-label="Nombre y apellido" autocomplete="name"></div>
+    <div id="tlist"></div>
+    <div id="tpanel" class="tbox hide">
+      <h2>Tryb nauczyciela</h2>
+      <label><input type="checkbox" id="tShowTr"> Pokaż uczniom transkrypcję pod głosówką</label>
+      <div style="margin:10px 0 4px;font-size:14.5px">Nagranie Lucíi (MP3/WAV/OGG) – tylko w tej przeglądarce, do testu:</div>
+      <input type="file" id="tAudio" accept="audio/*" aria-label="Plik z nagraniem">
+      <div id="tAudioSt" style="font-size:13.5px;margin-top:6px;opacity:.85"></div>
+      <div class="row" style="justify-content:flex-start"><button class="btn" id="tUnlock">Odblokuj wszystkie zadania</button><button class="btn" id="tReset">Wyczyść odpowiedzi</button><button class="btn" id="tOff">Zamknij tryb nauczyciela</button></div>
+    </div>
+    <h2 style="margin:26px 0 4px;font-size:22px">Raport</h2>
+    <p style="margin:0;color:var(--mute);font-size:14.5px">Wszystkie odpowiedzi w jednym miejscu: skopiuj i wyślij nauczycielowi.</p>
+    <div class="row" style="justify-content:flex-start"><button class="btn pri" id="copyRep">Kopiuj raport</button><span id="copySt" style="align-self:center;font-size:14px;color:var(--mute)"></span></div>
+    <div id="rep"></div>
+  </div>
+</section>
+
+  </div>
+</div>
+
+<div id="pop" class="hide"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT" id="dlg"></div></div>
+<audio id="au" preload="metadata"></audio>
+
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const words = s => (s.trim().match(/\S+/g) || []).length;
+const now = () => { const d = new Date(); return d.toLocaleTimeString('pl-PL', {hour:'2-digit', minute:'2-digit'}); };
+const stamp = () => new Date().toLocaleString('pl-PL', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'});
+
+// ---- tekst głosówki (do syntezatora i transkrypcji) ----
+const AUDIO_FILE = 'audio/lucia.mp3';
+const SCRIPT = `¡Holaaa, Kasia! ¿Qué tal? Soy Lucía. Oye, perdona por el audio tan largo, pero es que tengo un montón de cosas que contarte. ¡Qué ilusión que vengáis a Madrid tú y Kuba! Vale, te cuento cómo tengo las fiestas, porque aquí en Navidad no paramos, ¿eh?
+Mañana, el 22, es el sorteo de la Lotería de Navidad, El Gordo, y mis padres están histéricos porque han comprado un décimo con los vecinos. Si nos toca, ¡os invito a todo, jaja!
+Luego, el 24, Nochebuena, y el 25, Navidad, los paso en el pueblo de mis abuelos, en Segovia. Volvemos a Madrid el domingo 27 por la noche, o sea, que esos días imposible.
+El lunes 28 es el Día de los Santos Inocentes, así que si ese día te digo algo rarísimo, no te lo creas, ¿eh?, que será una inocentada. Pero ese día no puedo quedar, porque ayudo a mi madre en la tienda todo el día… y esto no es broma, jaja.
+Bueno, te propongo dos planes. Plan uno: el miércoles 30. Quedamos a las seis de la tarde en la Puerta del Sol, al lado de la estatua del Oso y el Madroño. Tomamos chocolate con churros en San Ginés, que está ahí al lado, y luego damos una vuelta por el Mercadillo de Navidad de la Plaza Mayor: hay puestos con figuritas para el belén, gorros, pelucas… ¡es superdivertido! Y a medianoche, si os apetece, nos quedamos a las preuvas en Sol: es como un ensayo de las campanadas, pero el día antes y con un poco menos de gente.
+El 31, Nochevieja, ceno con mi familia y vemos las campanadas por la tele, con las doce uvas, claro. Ir a Sol ese día no os lo recomiendo: hay muchísima gente, hay que ir horas antes y el acceso está controlado. Y el día 1, Año Nuevo… bueno, no cuentes conmigo, que estaré durmiendo, jaja.
+Plan dos: el sábado 2 por la tarde. Podemos subir al Naviluz, que es un autobús descubierto que recorre el centro para ver las luces de Navidad. Sale a las siete desde Colón… pero las entradas se compran por internet y vuelan, así que necesito que me digas algo antes del sábado 26, ¿vale?
+¡Qué pena que os vais el 3! Porque el 5 por la tarde es la Cabalgata de Reyes, y el 6 vienen los Reyes Magos con los regalos y comemos roscón. Bueno, os llevaré turrón y polvorones para tu familia y la de Kuba.
+Ah, y una pregunta: ¿cómo se dice Nochevieja en polaco? ¿Y vosotros también tenéis algo como los Reyes? ¡Cuéntame! Venga, ¡un besazo! ¡Chao!`;
+
+// ---- skrypt Kuby (mediacja po polsku) ----
+const KUBA = [
+  'Hej! Lucía podobno nagrała Ci długą głosówkę? Ja nie mogę jej odsłuchać, jestem w autobusie bez słuchawek 😅\nNapisz mi po polsku: kiedy ona NIE może się spotkać i dlaczego?',
+  'Aha, jasne. A co proponuje? Słyszałem coś o 30 grudnia. Co to za miejsca, bo nic mi te nazwy nie mówią 😂 Pamiętaj, że mama Kasi chce nas w domu o 22.',
+  'A te „preuvas” to co? I o co chodzi z winogronami o północy? Mamy je kupić? 🍇',
+  'Ok. A ten drugi plan? Do kiedy musimy jej odpowiedzieć?',
+  'Czyli co ostatecznie robimy? Napisz w 1–2 zdaniach, jaki mamy plan.',
+  'Super, pasuje mi! 👍 Napisz jeszcze mamie, bo pytała, i odpisz Lucíi, żeby kupiła bilety.'
+];
+
+const MAMA_PLAN = 'Kasiu, plan wyjazdu do Madrytu:\n\nndz 27.12 – przylot 19:40, kolacja u cioci Ewy (Chamartín)\npon 28.12 – cały dzień z ciocią: Pałac Królewski, park Retiro\nwt 29.12 – wycieczka do Toledo, powrót ok. 20:00\nśr 30.12 – WOLNE. W domu najpóźniej o 22:00\nczw 31.12 – Sylwester u cioci, kolacja od 21:00\npt 1.01 – odpoczynek, po południu spacer\nsob 2.01 – Prado 10:00–14:00, potem wolne; kolacja 21:30\nndz 3.01 – wylot 11:05, wyjazd z domu o 8:00';
+const MAMA_ASK = 'Jeśli się z kimś umawiacie, napisz mi DOKŁADNIE: gdzie, o której, z kim i co to za miejsca albo wydarzenia. Ja nie znam hiszpańskiego, więc same nazwy nic mi nie powiedzą 😉';
+
+const TYPES = [
+  {k:'lu', l:'Lucía no puede', c:'#8a4fb5'},
+  {k:'pr', l:'Propuesta de Lucía', c:'#0f6f7a'},
+  {k:'no', l:'Nosotros no podemos', c:'#6b7280'},
+  {k:'ok', l:'¡Quedamos!', c:'#d9482b'}
+];
+
+const TASKS = [
+  {id:'audio', t:'Escucha el audio de Lucía', d:'Escúchalo al menos dos veces. Apunta qué días puede y qué os propone.', tab:'chat', chat:'lucia'},
+  {id:'kuba', t:'Explícaselo a Kuba (po polsku)', d:'Kuba no ha escuchado el audio. Responde a sus preguntas en polaco: traduce lo esencial y explica los nombres que no entiende.', tab:'chat', chat:'kuba'},
+  {id:'cal', t:'Marca el calendario', d:'Marca qué días no puede Lucía, qué días no podéis vosotros, sus propuestas y cuándo quedáis.', tab:'cal'},
+  {id:'mama', t:'Mensaje a la madre de Kasia (po polsku, 70–100 słów)', d:'Dónde, cuándo, con quién y qué es cada lugar o evento. Ella no habla español: explica, no traduzcas solo los nombres.', tab:'chat', chat:'mama'},
+  {id:'lucia', t:'Responde a Lucía (en español, 80–120 palabras)', d:'Confirma el plan, explica qué no podéis hacer y por qué, y responde a sus dos preguntas.', tab:'chat', chat:'lucia'}
+];
+
+// ---- stan ----
+const KEY = 'navidad-madrid-v1';
+let S;
+const fresh = () => ({ name:'', listens:0, heard:0, kuba:[{f:'in', x:KUBA[0], t:'10:02'}], kstep:0,
+  mama:[{f:'in', x:MAMA_PLAN, t:'09:15'},{f:'in', x:MAMA_ASK, t:'09:16'}],
+  lucia:[{f:'in', voice:true, t:'21:14', d:'lunes, 21 de diciembre'}],
+  cal:{}, done:{}, review:{}, drafts:{}, unread:{lucia:1, kuba:1, mama:2}, tab:'chat', chat:'lucia', teacher:false, showTr:false });
+try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch (e) { S = fresh(); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} renderTasks(); renderChip(); };
+
+// ---- karty przeglądarki ----
+const TABS = [
+  {id:'chat', title:() => 'Charla – ' + ({lucia:'Lucía', kuba:'Kuba', mama:'Mamá'}[S.chat]), url:() => ['charla.app/','chat/' + S.chat], fav:'#0f6f7a', g:'C'},
+  {id:'cal', title:() => 'Calendario – diciembre 2026', url:() => ['calendario.example/','mes/2026-12'], fav:'#2f6fe4', g:'31'},
+  {id:'wiki', title:() => 'Navidad en España – Enciclopedia Abierta', url:() => ['es.enciclopedia-abierta.example/','wiki/Navidad_en_España'], fav:'#555', g:'E'},
+  {id:'metro', title:() => 'Ruta Sol → Chamartín', url:() => ['transporte.example/','ruta?sol-chamartin'], fav:'#e5007d', g:'M'},
+  {id:'tasks', title:() => 'Tareas de español', url:() => ['tareas.example/','navidad-madrid'], fav:'#e6a817', g:'✓'}
+];
+function renderTabs() {
+  const un = (S.unread.lucia || 0) + (S.unread.kuba || 0) + (S.unread.mama || 0);
+  $('#tabs').innerHTML = TABS.map(t => `<button class="tab" role="tab" id="tab-${t.id}" aria-selected="${S.tab === t.id}"><span class="fav" style="background:${t.fav}">${t.g}</span><span>${esc(t.title())}</span>${t.id === 'chat' && un && S.tab !== 'chat' ? '<i class="dot" aria-label="nuevos mensajes"></i>' : ''}</button>`).join('');
+  TABS.forEach(t => $('#tab-' + t.id).onclick = () => go(t.id));
+  const u = TABS.find(t => t.id === S.tab).url();
+  $('#urltext').innerHTML = `https://<b>${esc(u[0])}</b>${esc(u[1])}`;
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('hide', p.dataset.tab !== S.tab));
+}
+function go(id, chat) { S.tab = id; if (chat) S.chat = chat; renderTabs(); if (id === 'chat') renderChat(); if (id === 'cal') renderCal(); if (id === 'tasks') renderTasks(); save(); }
+function renderChip() { $('#taskchip').textContent = `Zadania ${TASKS.filter(t => S.done[t.id]).length}/5`; }
+$('#taskchip').onclick = () => go('tasks');
+$('#menubtn').onclick = e => { e.stopPropagation(); $('#menu').classList.toggle('hide'); };
+document.addEventListener('click', () => $('#menu').classList.add('hide'));
+$('#m-report').onclick = () => go('tasks');
+$('#m-teacher').onclick = () => { S.teacher = true; save(); go('tasks'); renderTeacher(); setTimeout(() => $('#tpanel').scrollIntoView({behavior:'smooth', block:'center'}), 50); };
+
+// ---- dialog ----
+function dialog(html, onOk, okLabel = 'Enviar') {
+  $('#dlg').innerHTML = html + `<div class="row"><button class="btn" id="dNo">Cancelar</button><button class="btn pri" id="dOk">${esc(okLabel)}</button></div>`;
+  $('#pop').classList.remove('hide');
+  const close = () => $('#pop').classList.add('hide');
+  $('#dNo').onclick = close;
+  $('#dOk').onclick = () => { if (onOk() !== false) close(); };
+  setTimeout(() => ($('#dlg input,#dlg textarea') || $('#dOk')).focus(), 30);
+}
+$('#pop').onclick = e => { if (e.target.id === 'pop') $('#pop').classList.add('hide'); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#pop').classList.add('hide'); });
+
+// ---- czat ----
+const CHATS = {
+  lucia: {n:'Lucía 🎄', ini:'L', c:'#c0396b', st:'en línea', lang:'es'},
+  kuba: {n:'Kuba', ini:'K', c:'#2f6fe4', st:'w autobusie 🚌', lang:'pl'},
+  mama: {n:'Mama', ini:'M', c:'#d08a00', st:'ostatnio aktywna o 9:16', lang:'pl'}
+};
+const tick = '<svg width="16" height="11" viewBox="0 0 16 11" fill="none" stroke="#2aa3b0" stroke-width="1.6"><path d="M1 6l3 3 6-7M6 9l1 1 7-8"/></svg>';
+function preview(id) {
+  const m = S[id][S[id].length - 1];
+  return m.voice ? '🎤 Mensaje de voz (2:31)' : (m.f === 'out' ? 'Ty: ' : '') + m.x.split('\n')[0];
+}
+function renderChat() {
+  $('#chats').innerHTML = Object.keys(CHATS).map(id => { const c = CHATS[id], last = S[id][S[id].length - 1];
+    return `<button class="citem" data-c="${id}" aria-current="${S.chat === id}"><span class="av" style="background:${c.c}">${c.ini}</span><span class="cmeta"><span class="cname">${esc(c.n)}<small>${esc(last.t)}</small></span><span class="cprev"><span>${esc(preview(id))}</span>${S.unread[id] ? `<b class="badge">${S.unread[id]}</b>` : ''}</span></span></button>`; }).join('');
+  document.querySelectorAll('.citem').forEach(b => b.onclick = () => { S.chat = b.dataset.c; $('#p-chat').classList.add('open'); renderChat(); renderTabs(); save(); });
+  const c = CHATS[S.chat];
+  S.unread[S.chat] = 0;
+  $('#chead').innerHTML = `<button class="nav back" aria-label="Volver a los chats"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button><span class="av" style="background:${c.c};width:40px;height:40px;font-size:15px">${c.ini}</span><div><b>${esc(c.n)}</b><small>${esc(c.st)}</small></div>`;
+  $('#chead .back').onclick = () => $('#p-chat').classList.remove('open');
+  let h = '';
+  S[S.chat].forEach((m, i) => {
+    if (m.d) h += `<div class="day">${esc(m.d)}</div>`; else if (i === 0) h += `<div class="day">hoy</div>`;
+    if (m.voice) h += voiceHTML(m);
+    else h += `<div class="m ${m.f}" lang="${m.f === 'out' && S.chat !== 'lucia' ? 'pl' : c.lang}">${esc(m.x)}<span class="t">${esc(m.t)}${m.f === 'out' ? tick : ''}</span></div>`;
+    if (m.voice && S.chat === 'lucia' && S.lucia.length === 1) h += `<div class="day">hoy</div>`;
+  });
+  if (typingIn === S.chat) h += '<div class="typing" aria-label="escribiendo"><i></i><i></i><i></i></div>';
+  $('#msgs').innerHTML = h;
+  $('#msgs').scrollTop = 1e6;
+  bindVoice();
+  renderComposer();
+}
+function renderComposer() {
+  const id = S.chat, lockedMsg = { lucia: S.done.lucia && 'Respuesta enviada ✓ (zadanie 5 zatwierdzone)', mama: S.done.mama && 'Wiadomość wysłana ✓ (zadanie 4 zatwierdzone)', kuba: S.kstep >= KUBA.length - 1 && 'Rozmowa z Kubą zakończona ✓' }[id];
+  $('#comp').classList.toggle('hide', !!lockedMsg);
+  $('#locked').classList.toggle('hide', !lockedMsg);
+  $('#locked').textContent = lockedMsg || '';
+  const ta = $('#ta');
+  ta.lang = id === 'lucia' ? 'es' : 'pl';
+  ta.placeholder = id === 'lucia' ? 'Escribe tu respuesta a Lucía…' : id === 'kuba' ? 'Odpowiedz Kubie po polsku…' : 'Napisz do mamy po polsku…';
+  ta.value = S.drafts[id] || '';
+  autosize();
+  hint();
+}
+function hint() {
+  const id = S.chat, w = words($('#ta').value);
+  const H = { lucia: S.done.lucia ? '' : `<span>Zadanie 5 · po hiszpańsku · 80–120 palabras</span><b>${w} palabras</b>`,
+    mama: S.done.mama ? '' : `<span>Zadanie 4 · po polsku · 70–100 słów</span><b>${w} słów</b>`,
+    kuba: S.kstep >= KUBA.length - 1 ? '' : `<span>Zadanie 2 · pytanie ${Math.min(S.kstep + 1, 5)} z 5 · po polsku</span><b>${w} słów</b>` }[id];
+  $('#hint').innerHTML = H || '';
+  $('#send').disabled = !$('#ta').value.trim();
+}
+function autosize() { const ta = $('#ta'); ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight + 2, 180) + 'px'; }
+$('#ta').addEventListener('input', () => { S.drafts[S.chat] = $('#ta').value; autosize(); hint(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} });
+$('#ta').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && S.chat === 'kuba') { e.preventDefault(); sendMsg(); } });
+$('#send').onclick = sendMsg;
+let typingIn = null;
+function reply(id, text, delay = 1400) {
+  typingIn = id; if (S.chat === id && S.tab === 'chat') renderChat();
+  setTimeout(() => { typingIn = null; S[id].push({f:'in', x:text, t:now()}); if (S.chat !== id || S.tab !== 'chat') S.unread[id] = (S.unread[id] || 0) + 1; save(); renderTabs(); if (S.tab === 'chat') renderChat(); }, delay);
+}
+function sendMsg() {
+  const id = S.chat, x = $('#ta').value.trim();
+  if (!x) return;
+  const push = () => { S[id].push({f:'out', x, t:now()}); S.drafts[id] = ''; };
+  if (id === 'kuba') {
+    push(); S.kstep++;
+    if (S.kstep >= KUBA.length - 1) S.done.kuba = stamp();
+    save(); renderChat(); reply('kuba', KUBA[S.kstep]);
+    return;
+  }
+  const w = words(x), lim = id === 'lucia' ? [80, 120, 'palabras'] : [70, 100, 'słów'];
+  const warn = (w < lim[0] || w > lim[1]) ? `<p style="color:#b4361d;margin:0 0 8px">Masz ${w} ${lim[2]} (cel: ${lim[0]}–${lim[1]}).</p>` : '';
+  dialog(`<h3 id="dlgT">${id === 'lucia' ? '¿Enviar la respuesta a Lucía?' : 'Wysłać wiadomość do mamy?'}</h3>${warn}<p style="margin:0;color:var(--mute)">${id === 'lucia' ? 'Después de enviarla ya no podrás cambiarla. Así se entrega la tarea 5.' : 'Po wysłaniu nie będzie można jej zmienić. To jest oddanie zadania 4.'}</p>`, () => {
+    push(); S.done[id] = stamp(); save(); renderChat();
+    reply(id, id === 'lucia' ? '¡Genial, gracias por contestar tan rápido! 😍 Lo leo con calma y te digo algo. ¡Besos!' : 'Dziękuję, kochanie! Teraz wszystko rozumiem 😊 Bawcie się dobrze i pilnujcie godzin!', 2200);
+  }, id === 'lucia' ? 'Enviar' : 'Wyślij');
+}
+
+// ---- głosówka ----
+const au = $('#au');
+let ttsTok = 0, mode = 'none', dur = 151, playing = false, ttsIdx = 0, ttsSent = [], ttsT0 = 0, ttsBase = 0, ttsTimer = null, rate = 1;
+const BARS = Array.from({length: 46}, (_, i) => 18 + Math.round(60 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.45)) + 22 * ((i * 37) % 7) / 7));
+au.src = AUDIO_FILE;
+au.addEventListener('loadedmetadata', () => { if (mode !== 'blob') mode = 'file'; dur = au.duration || dur; renderVoiceTime(); });
+au.addEventListener('error', () => { if (mode !== 'blob') mode = ('speechSynthesis' in window) ? 'tts' : 'none'; renderTeacherAudio(); renderVoiceTime(); });
+au.addEventListener('timeupdate', () => renderProgress(au.currentTime));
+au.addEventListener('ended', finished);
+function fmt(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function voiceHTML(m) {
+  return `<div class="m in vm" lang="es"><div class="voice"><button class="vplay" id="vplay" aria-label="Reproducir mensaje de voz">${playIcon()}</button><div class="vwave" id="vwave" role="slider" aria-label="Posición del audio" aria-valuemin="0" aria-valuemax="100" tabindex="0">${BARS.map(b => `<i style="height:${b}%"></i>`).join('')}</div><div class="vside"><span class="vav">L<svg width="14" height="14" viewBox="0 0 24 24" fill="#0f6f7a"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12z"/></svg></span></div></div><div class="vrow"><span id="vtime">${fmt(dur)}</span><span style="display:flex;gap:8px;align-items:center"><button class="speed" id="vspeed" aria-label="Velocidad">${rate}×</button>${esc(m.t)}</span></div>${S.showTr ? `<div class="trans"><b>Transcripción</b>\n${esc(SCRIPT)}</div>` : ''}</div>`;
+}
+const playIcon = () => playing ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>' : '<svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>';
+function bindVoice() {
+  const b = $('#vplay'); if (!b) return;
+  b.onclick = toggle;
+  $('#vspeed').onclick = () => { rate = rate === 1 ? 1.5 : rate === 1.5 ? 2 : 1; au.playbackRate = rate; $('#vspeed').textContent = rate + '×'; };
+  $('#vwave').onclick = e => { const r = e.currentTarget.getBoundingClientRect(); seek((e.clientX - r.left) / r.width); };
+  $('#vwave').onkeydown = e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); seek(curPos() / dur + (e.key === 'ArrowRight' ? .05 : -.05)); } };
+  renderProgress(curPos());
+}
+function curPos() { if (mode === 'tts') return ttsBase + (playing ? (Date.now() - ttsT0) / 1000 * rate : 0); return au.currentTime || 0; }
+function renderProgress(t) {
+  const p = Math.min(1, t / dur); const bars = document.querySelectorAll('#vwave i');
+  bars.forEach((b, i) => b.classList.toggle('on', i / bars.length < p));
+  const vt = $('#vtime'); if (vt) vt.textContent = (playing || t > 0) ? fmt(t) : fmt(dur);
+  const w = $('#vwave'); if (w) w.setAttribute('aria-valuenow', Math.round(p * 100));
+}
+function renderVoiceTime() { renderProgress(curPos()); }
+function setPlaying(v) { playing = v; const b = $('#vplay'); if (b) { b.innerHTML = playIcon(); b.setAttribute('aria-label', v ? 'Pausar' : 'Reproducir mensaje de voz'); } }
+function toggle() {
+  if (mode === 'file' || mode === 'blob') { if (au.paused) { au.playbackRate = rate; au.play().then(() => setPlaying(true)).catch(() => {}); } else { au.pause(); setPlaying(false); } return; }
+  if (mode === 'tts') { playing ? ttsPause() : ttsPlay(); return; }
+  dialog('<h3 id="dlgT">Brak nagrania</h3><p style="margin:0">Nauczyciel jeszcze nie dodał nagrania tej wiadomości.</p>', () => {}, 'OK');
+}
+au.addEventListener('pause', () => setPlaying(false));
+function finished() { setPlaying(false); S.listens++; S.heard = Math.max(S.heard, 1); if (S.listens >= 2 && !S.done.audio) S.done.audio = stamp(); save(); renderProgress(dur); setTimeout(() => { if (mode !== 'tts') au.currentTime = 0; ttsBase = 0; ttsIdx = 0; renderProgress(0); }, 600); }
+function seek(p) { p = Math.max(0, Math.min(1, p)); if (mode === 'tts') { const was = playing; ttsPause(); ttsIdx = Math.floor(p * ttsSent.length); ttsBase = p * dur; if (was) ttsPlay(); renderProgress(ttsBase); } else if (au.duration) { au.currentTime = p * au.duration; } }
+// syntezator mowy jako zastępstwo, dopóki nie ma nagrania
+ttsSent = SCRIPT.replace(/\n/g, ' ').match(/[^.!?…]+[.!?…]+[»"]?\s*/g) || [SCRIPT];
+const total = ttsSent.join('').length;
+function pickVoice() { const v = speechSynthesis.getVoices(); return v.find(x => x.lang === 'es-ES' && /female|mujer|helena|elvira|lucia|monica|paulina/i.test(x.name)) || v.find(x => x.lang === 'es-ES') || v.find(x => /^es/.test(x.lang)); }
+function ttsPlay() {
+  speechSynthesis.cancel(); const tok = ++ttsTok; setPlaying(true); ttsT0 = Date.now();
+  const speakNext = () => {
+    if (!playing || tok !== ttsTok) return;
+    if (ttsIdx >= ttsSent.length) { finished(); ttsIdx = 0; ttsBase = 0; return; }
+    const u = new SpeechSynthesisUtterance(ttsSent[ttsIdx]); u.lang = 'es-ES'; u.rate = 1.05 * rate; const v = pickVoice(); if (v) u.voice = v;
+    u.onend = () => { if (tok !== ttsTok) return; ttsIdx++; ttsBase = dur * ttsSent.slice(0, ttsIdx).join('').length / total; ttsT0 = Date.now(); speakNext(); };
+    speechSynthesis.speak(u);
+  };
+  speakNext();
+  clearInterval(ttsTimer); ttsTimer = setInterval(() => { if (playing) renderProgress(Math.min(curPos(), dur * ttsSent.slice(0, ttsIdx + 1).join('').length / total)); }, 200);
+}
+function ttsPause() { ttsTok++; playing = false; ttsBase = dur * ttsSent.slice(0, ttsIdx).join('').length / total; speechSynthesis.cancel(); setPlaying(false); clearInterval(ttsTimer); }
+
+// ---- kalendarz ----
+let month = 11;
+function renderCal() {
+  const y = month === 11 ? 2026 : 2027;
+  $('#calTitle').textContent = (month === 11 ? 'Diciembre ' : 'Enero ') + y;
+  $('#mDec').setAttribute('aria-pressed', month === 11); $('#mJan').setAttribute('aria-pressed', month === 0);
+  $('#legend').innerHTML = TYPES.map(t => `<span class="lg"><i style="background:${t.c}"></i>${t.l}</span>`).join('') + '<span class="lg"><i style="background:var(--gold)"></i>estáis en Madrid</span>';
+  const first = new Date(y, month, 1), start = (first.getDay() + 6) % 7, days = new Date(y, month + 1, 0).getDate();
+  const fest = {'2026-12-25':1, '2027-01-01':1, '2027-01-06':1};
+  let h = ['lun','mar','mié','jue','vie','sáb','dom'].map(d => `<div class="dow">${d}</div>`).join('');
+  const cells = Math.ceil((start + days) / 7) * 7;
+  for (let i = 0; i < cells; i++) {
+    const d = new Date(y, month, 1 - start + i), key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const ev = S.cal[key] || [], other = d.getMonth() !== month;
+    const trip = key >= '2026-12-27' && key <= '2027-01-03';
+    h += `<button class="cell${other ? ' other' : ''}${fest[key] ? ' fest' : ''}${trip ? ' trip' : ''}" data-k="${key}" aria-label="${d.getDate()} ${d.toLocaleDateString('es-ES', {month:'long'})}${ev.length ? ', ' + ev.length + ' notas' : ''}"><span class="n">${d.getDate()}</span>${ev.map(e => `<span class="ev" style="background:${TYPES.find(t => t.k === e.k).c}">${esc(e.n || TYPES.find(t => t.k === e.k).l)}</span>`).join('')}</button>`;
+  }
+  $('#grid').innerHTML = h;
+  document.querySelectorAll('.cell').forEach(c => c.onclick = () => editDay(c.dataset.k));
+  const n = Object.values(S.cal).reduce((a, v) => a + v.length, 0);
+  $('#calStat').textContent = S.done.cal ? `Zatwierdzono: ${S.done.cal} · wpisów: ${n}` : `Wpisów w kalendarzu: ${n}`;
+  $('#calOk').disabled = !!S.done.cal || !n;
+  $('#calOk').textContent = S.done.cal ? 'Kalendarz zatwierdzony ✓' : 'Zatwierdź kalendarz';
+}
+$('#mDec').onclick = () => { month = 11; renderCal(); };
+$('#mJan').onclick = () => { month = 0; renderCal(); };
+function editDay(k) {
+  if (S.done.cal) { dialog('<h3 id="dlgT">Kalendarz jest zatwierdzony</h3><p style="margin:0">Nie można go już zmieniać.</p>', () => {}, 'OK'); return; }
+  const [y, m, d] = k.split('-').map(Number), ev = S.cal[k] || [];
+  const title = new Date(y, m - 1, d).toLocaleDateString('es-ES', {weekday:'long', day:'numeric', month:'long'});
+  dialog(`<h3 id="dlgT" style="text-transform:capitalize">${esc(title)}</h3><div class="opts">${TYPES.map(t => { const e = ev.find(x => x.k === t.k); return `<label class="opt"><input type="checkbox" data-t="${t.k}" ${e ? 'checked' : ''}><i style="width:12px;height:12px;border-radius:3px;background:${t.c}"></i>${t.l}</label><input type="text" data-n="${t.k}" value="${esc(e?.n || '')}" placeholder="Nota (hora, lugar, por qué…)" aria-label="Nota: ${t.l}" style="margin-top:-4px">`; }).join('')}</div>`, () => {
+    const out = [];
+    document.querySelectorAll('#dlg [data-t]').forEach(c => { const n = $(`#dlg [data-n="${c.dataset.t}"]`).value.trim(); if (c.checked || n) out.push({k:c.dataset.t, n}); });
+    if (out.length) S.cal[k] = out; else delete S.cal[k];
+    save(); renderCal();
+  }, 'Guardar');
+  document.querySelectorAll('#dlg [data-n]').forEach(i => i.addEventListener('input', () => { if (i.value.trim()) $(`#dlg [data-t="${i.dataset.n}"]`).checked = true; }));
+}
+$('#calOk').onclick = () => dialog('<h3 id="dlgT">Zatwierdzić kalendarz?</h3><p style="margin:0">Po zatwierdzeniu nie będzie można go zmienić.</p>', () => { S.done.cal = stamp(); save(); renderCal(); }, 'Zatwierdź');
+
+// ---- zadania i raport ----
+function status(id) {
+  const r = S.review[id];
+  if (r === 'ok') return '<span class="st ok">Zaakceptowane przez nauczyciela</span>';
+  if (r === 'fix') return '<span class="st fix">Do poprawy</span>';
+  if (S.done[id]) return `<span class="st sub">Oddane ${esc(S.done[id])}</span>`;
+  if (id === 'audio' && S.listens) return `<span class="st">Odsłuchano ${S.listens}×</span>`;
+  if (id === 'kuba' && S.kstep) return `<span class="st">Odpowiedzi: ${S.kstep}/5</span>`;
+  return '<span class="st">Do zrobienia</span>';
+}
+function renderTasks() {
+  if (!$('#tlist')) return;
+  $('#tlist').innerHTML = TASKS.map((t, i) => `<div class="task${S.done[t.id] ? ' done' : ''}"><span class="tn">${S.done[t.id] ? '✓' : i + 1}</span><div style="flex:1"><h3>${esc(t.t)}</h3><p>${esc(t.d)}</p>${status(t.id)} <button class="go" data-go="${i}">Otwórz →</button>${S.teacher ? `<div class="tch"><button data-rv="${t.id}" data-v="ok">✓ Akceptuję</button><button data-rv="${t.id}" data-v="fix">Do poprawy</button>${id2done(t.id) ? `<button data-un="${t.id}">Pozwól poprawić</button>` : ''}</div>` : ''}</div></div>`).join('');
+  document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { const t = TASKS[+b.dataset.go]; if (t.chat) $('#p-chat').classList.add('open'); go(t.tab, t.chat); });
+  document.querySelectorAll('[data-rv]').forEach(b => b.onclick = () => { S.review[b.dataset.rv] = S.review[b.dataset.rv] === b.dataset.v ? undefined : b.dataset.v; save(); });
+  document.querySelectorAll('[data-un]').forEach(b => b.onclick = () => { const id = b.dataset.un; delete S.done[id]; if (id === 'kuba') S.kstep = Math.min(S.kstep, KUBA.length - 2); save(); });
+  $('#rep').textContent = report();
+  if ($('#sname') !== document.activeElement) $('#sname').value = S.name;
+  renderTeacher();
+}
+const id2done = id => !!S.done[id] && id !== 'audio';
+$('#sname').addEventListener('input', e => { S.name = e.target.value; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (x) {} $('#rep').textContent = report(); });
+function report() {
+  const L = [];
+  L.push('NAVIDAD EN MADRID – raport z zadań');
+  L.push('Uczeń: ' + (S.name || '(brak imienia)'));
+  L.push('');
+  L.push('1. Odsłuchanie głosówki: ' + S.listens + '×' + (S.done.audio ? ' ✓' : ''));
+  L.push('');
+  L.push('2. Mediacja – rozmowa z Kubą (PL)' + (S.done.kuba ? ' ✓ ' + S.done.kuba : ''));
+  S.kuba.forEach(m => L.push((m.f === 'in' ? '   Kuba: ' : '   Uczeń: ') + m.x.replace(/\n/g, ' ')));
+  L.push('');
+  L.push('3. Kalendarz' + (S.done.cal ? ' ✓ ' + S.done.cal : ' (niezatwierdzony)'));
+  Object.keys(S.cal).sort().forEach(k => L.push('   ' + k + ': ' + S.cal[k].map(e => TYPES.find(t => t.k === e.k).l + (e.n ? ' – ' + e.n : '')).join('; ')));
+  if (!Object.keys(S.cal).length) L.push('   (brak wpisów)');
+  const out = id => S[id].filter(m => m.f === 'out').map(m => m.x).join('\n\n');
+  const m4 = out('mama'), m5 = out('lucia');
+  L.push('');
+  L.push('4. Wiadomość do mamy (PL)' + (S.done.mama ? ' ✓ ' + S.done.mama + ' · ' + words(m4) + ' słów' : ' (nie wysłano)'));
+  L.push(m4 || '   ' + (S.drafts.mama ? '[szkic] ' + S.drafts.mama : '—'));
+  L.push('');
+  L.push('5. Odpowiedź do Lucíi (ES)' + (S.done.lucia ? ' ✓ ' + S.done.lucia + ' · ' + words(m5) + ' palabras' : ' (nie wysłano)'));
+  L.push(m5 || '   ' + (S.drafts.lucia ? '[szkic] ' + S.drafts.lucia : '—'));
+  const rv = TASKS.filter(t => S.review[t.id]).map(t => (TASKS.indexOf(t) + 1) + ': ' + (S.review[t.id] === 'ok' ? 'zaakceptowane' : 'do poprawy'));
+  if (rv.length) { L.push(''); L.push('Ocena nauczyciela – ' + rv.join(', ')); }
+  return L.join('\n');
+}
+$('#copyRep').onclick = () => { navigator.clipboard.writeText(report()).then(() => $('#copySt').textContent = 'Skopiowano ✓', () => $('#copySt').textContent = 'Zaznacz tekst raportu i skopiuj go ręcznie.'); };
+
+// ---- tryb nauczyciela ----
+function renderTeacher() { $('#tpanel').classList.toggle('hide', !S.teacher); $('#tShowTr').checked = !!S.showTr; renderTeacherAudio(); }
+function renderTeacherAudio() { const st = $('#tAudioSt'); if (st) st.textContent = mode === 'file' ? 'Odtwarzane jest nagranie dołączone do strony.' : mode === 'blob' ? 'Odtwarzane jest nagranie wczytane z pliku (tylko w tej przeglądarce).' : mode === 'tts' ? 'Brak nagrania na stronie – głosówkę czyta teraz syntezator mowy przeglądarki (wersja tymczasowa).' : 'Brak nagrania i syntezatora mowy.'; }
+$('#tShowTr').onchange = e => { S.showTr = e.target.checked; save(); };
+$('#tAudio').onchange = e => { const f = e.target.files[0]; if (!f) return; speechSynthesis?.cancel?.(); mode = 'blob'; au.src = URL.createObjectURL(f); au.load(); renderTeacherAudio(); };
+$('#tUnlock').onclick = () => { S.done = {}; S.kstep = Math.min(S.kstep, KUBA.length - 2); save(); };
+$('#tReset').onclick = () => dialog('<h3 id="dlgT">Wyczyścić wszystkie odpowiedzi?</h3><p style="margin:0">Tej operacji nie można cofnąć.</p>', () => { const t = S.teacher; S = fresh(); S.teacher = t; S.tab = 'tasks'; save(); renderTabs(); }, 'Wyczyść');
+$('#tOff').onclick = () => { S.teacher = false; save(); };
+
+// start
+if (window.innerWidth > 760) $('#p-chat').classList.add('open');
+renderTabs(); renderChat(); renderCal(); renderTasks(); renderChip();
+if (S.kuba.length && S.kuba[S.kuba.length - 1].f === 'out' && S.kstep < KUBA.length) reply('kuba', KUBA[S.kstep], 600);
+const hot = window.claude?.hot;
+if (hot) { hot.snapshot(() => S); hot.ready(d => { if (d && d.kuba) { S = Object.assign(fresh(), d); renderTabs(); renderChat(); renderCal(); renderTasks(); renderChip(); } }); }
+}
+</script>
+</body>
+</html>
